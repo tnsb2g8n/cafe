@@ -1,0 +1,36 @@
+ja:
+  activerecord:
+    models:
+      task: タスク
+    attributes:
+      task:
+        title: タイトル
+        description: 詳細
+        status: ステータス
+        priority: 優先度
+        due_on: 期限
+    errors:
+      messages:
+        record_invalid: "バリデーションに失敗しました: %{errors}"
+  activemodel:
+    attributes:
+      bulk_task_form:
+        titles: タイトル
+        priority: 優先度
+        due_on: 期限
+  enums:
+    task:
+      status:
+        todo: 未着手
+        doing: 進行中
+        done: 完了
+      priority:
+        low: 低
+        medium: 中
+        high: 高
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      blank: を入力してください
+      inclusion: は一覧にありません
+      too_long: は%{count}文字以内で入力してください

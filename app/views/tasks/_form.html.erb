@@ -1,0 +1,39 @@
+<%= form_with model: task, class: "task-form" do |form| %>
+  <% if task.errors.any? %>
+    <ul class="errors">
+      <% task.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :title %>
+    <%= form.text_field :title, required: true, maxlength: 100, autofocus: true %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 5 %>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :status %>
+      <%= form.select :status, status_options %>
+    </div>
+    <div class="field">
+      <%= form.label :priority %>
+      <%= form.select :priority, priority_options %>
+    </div>
+    <div class="field">
+      <%= form.label :due_on %>
+      <%= form.date_field :due_on %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit task.new_record? ? "作成する" : "更新する", class: "button button-primary" %>
+    <%= link_to "キャンセル", tasks_path, class: "button" %>
+  </div>
+<% end %>

@@ -1,0 +1,26 @@
+<% content_for :title, "AIアシスタント" %>
+
+<div class="page-header">
+  <h1>AIアシスタント</h1>
+</div>
+
+<%= form_with url: assistant_path, class: "task-form" do |form| %>
+  <div class="field">
+    <%= form.label :prompt, "やってほしいこと" %>
+    <%= form.text_area :prompt, value: @prompt, rows: 4, required: true, autofocus: true,
+          maxlength: TaskAgent::MAX_PROMPT_LENGTH, "aria-describedby": "prompt-hint",
+          placeholder: "例: 来週金曜のリリースに向けて必要なタスクを洗い出して登録して" %>
+    <p class="hint" id="prompt-hint">
+      タスクの検索・作成・更新ができます（削除はできません）。
+      例: 「期限切れのタスクを教えて」「レビュー関連のタスクを全部完了にして」
+    </p>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit "実行する", class: "button button-primary", data: { turbo_submits_with: "実行中…" } %>
+  </div>
+<% end %>
+
+<div id="assistant_result" aria-live="polite">
+  <%= render "result" %>
+</div>

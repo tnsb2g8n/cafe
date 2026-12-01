@@ -1,0 +1,11 @@
+#!/bin/bash -e
+
+# 前回の異常終了で残ったpidファイルがあるとサーバーが起動しない
+rm -f tmp/pids/server.pid
+
+# サーバー起動時はDBの作成・マイグレーション・初期データ投入まで済ませる
+if [ "$1" = "bin/rails" ] && [ "$2" = "server" ]; then
+  bin/rails db:prepare
+fi
+
+exec "$@"
