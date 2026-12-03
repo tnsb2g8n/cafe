@@ -38,5 +38,8 @@ module TaskManager
 
     config.time_zone = "Tokyo"
     config.i18n.default_locale = :ja
+
+    # 画面はNext.js（frontend/）が担当し、RailsはJSON APIだけを提供する
+    config.api_only = true
   end
 end
