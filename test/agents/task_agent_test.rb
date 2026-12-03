@@ -37,6 +37,32 @@ class TaskAgentTest < ActiveSupport::TestCase
     end
   end
 
+  test "これまでの会話を messages の前に付けて送る" do
+    stub_claude(claude_text("週次レポートにしました。"))
+    history = [
+      { role: "user", content: "レポートのタスクを急ぎにして" },
+      { role: "assistant", content: "どのレポートですか？" }
+    ]
+
+    TaskAgent.new.run("週次のほう", history: history)
+
+    messages = claude_request_body(1)["messages"]
+    assert_equal %w[user assistant user], messages.pluck("role")
+    assert_equal [ "レポートのタスクを急ぎにして", "どのレポートですか？", "週次のほう" ], messages.pluck("content")
+  end
+
+  test "会話の履歴の形を検証する" do
+    assert TaskAgent.valid_history?([])
+    assert TaskAgent.valid_history?([ { role: "user", content: "a" }, { role: "assistant", content: "b" } ])
+    assert_not TaskAgent.valid_history?(nil)
+    assert_not TaskAgent.valid_history?([ { role: "user", content: "a" } ])
+    assert_not TaskAgent.valid_history?([ { role: "assistant", content: "a" }, { role: "user", content: "b" } ])
+    assert_not TaskAgent.valid_history?([ { role: "user", content: "a" }, { role: "assistant", content: " " } ])
+    assert_not TaskAgent.valid_history?([ { role: "user", content: "a" }, { role: "assistant", content: "b" * 10_001 } ])
+    too_long = Array.new(TaskAgent::MAX_HISTORY_MESSAGES + 2) { |i| { role: i.even? ? "user" : "assistant", content: "x" } }
+    assert_not TaskAgent.valid_history?(too_long)
+  end
+
   test "一覧を調べてから既存タスクを更新する" do
     task = tasks(:review_code)
     stub_claude(
