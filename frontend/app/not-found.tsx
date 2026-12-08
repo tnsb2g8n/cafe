@@ -7,7 +7,7 @@ export default function NotFound() {
         <h1>ページが見つかりません</h1>
       </div>
       <p>
-        <Link href="/">タスク一覧へ戻る</Link>
+        <Link href="/">今夜の晩ごはんへ戻る</Link>
       </p>
     </>
   );

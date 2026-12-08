@@ -4,9 +4,11 @@ import { Suspense } from "react";
 import { Flash, FlashProvider } from "@/components/flash";
 import "./globals.css";
 
+const APP_NAME = "今夜なに食べる？";
+
 export const metadata: Metadata = {
-  title: { default: "Task Manager", template: "%s" },
-  applicationName: "Task Manager",
+  title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
+  applicationName: APP_NAME,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -16,11 +18,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <FlashProvider>
           <header className="site-header">
             <Link href="/" className="site-title">
-              Task Manager
+              🍚 {APP_NAME}
             </Link>
             <nav className="site-nav">
-              <Link href="/">タスク</Link>
-              <Link href="/assistant">AIアシスタント</Link>
+              <Link href="/">今夜の晩ごはん</Link>
+              <Link href="/favorites">お気に入り</Link>
+              <Link href="/history">履歴</Link>
             </nav>
           </header>
 

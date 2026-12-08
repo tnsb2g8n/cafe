@@ -1,16 +1,27 @@
-# Task Manager
+# 今夜なに食べる？
 
-タスク管理アプリ。バックエンドは Rails 8（JSON API）+ PostgreSQL、フロントエンドは Next.js（React）。
+共働きの3人家族（父・母・子供）の、今夜の晩ごはんを決めるためのWebアプリ。
+気分や食べたいものの質問に答えると、AI（Claude）が20分以内でかんたんに作れる候補を出し、
+気に入ったものはお気に入りに保存、決めたものは履歴に残る。
+バックエンドは Rails 8（JSON API）+ PostgreSQL、フロントエンドは Next.js（React）。
 開発環境は Docker Compose で動かす。
 
 | サービス | 中身 | URL |
 |---|---|---|
 | `frontend` | Next.js（`frontend/`） | http://localhost:3001 |
-| `backend` | Rails API（リポジトリ直下） | http://localhost:3002/api/tasks |
+| `backend` | Rails API（リポジトリ直下） | http://localhost:3002/api/dishes |
 | `db` | PostgreSQL 17 | — |
 
 ブラウザが開くのは Next.js だけ。Next.js がサーバー側（Server Components / Server Actions）から
 Docker 内のホスト名 `http://backend:3000` で Rails API を呼ぶ。そのためブラウザから Rails へ直接の通信は発生せず、CORS の設定もない。
+
+## 画面
+
+| パス | 内容 |
+|---|---|
+| `/` | 今夜の晩ごはん。決まっていれば表示。質問（気分・メイン・ジャンル・スタイル・食べたいもの）に答えるとAIが候補を出し、「今夜はこれにする」「お気に入りに保存」ができる |
+| `/favorites` | お気に入りの一覧・追加・編集・削除。「おまかせで選ぶ」でランダムに1つ選ぶ |
+| `/history` | これまでの晩ごはんの記録 |
 
 ## 起動
 
@@ -25,20 +36,23 @@ http://localhost:3001 を開く。初回起動時にDB作成・マイグレー�
 
 | メソッド | パス | 内容 |
 |---|---|---|
-| GET | `/api/tasks?q=&status=&sort=` | 一覧とステータスごとの件数 `{ tasks, counts }` |
-| GET | `/api/tasks/:id` | 1件 |
-| POST | `/api/tasks` | 作成 `{ task: {...} }` |
-| PATCH | `/api/tasks/:id` | 更新 `{ task: {...} }` |
-| DELETE | `/api/tasks/:id` | 削除 |
-| POST | `/api/bulk_tasks` | まとめて作成 `{ bulk_task: { titles, priority, due_on } }` |
-| POST | `/api/assistant` | AIアシスタント `{ prompt }` → `{ text, actions }` |
+| POST | `/api/suggestions` | AIの提案 `{ conditions: { mood, main, genre, style, request, avoid, exclude: [] } }` → `{ suggestions }`。選択肢は `DinnerConditions` を参照（空ならおまかせ）。保存はしない |
+| GET | `/api/dishes` | お気に入りの一覧 |
+| GET | `/api/dishes/:id` | お気に入り1件 |
+| POST | `/api/dishes` | お気に入りを追加 `{ dish: {...} }`（`ingredients` / `steps` は1行1項目の文字列か配列） |
+| PATCH | `/api/dishes/:id` | お気に入りを更新 |
+| DELETE | `/api/dishes/:id` | お気に入りを削除（食べた記録は残る） |
+| GET | `/api/meals` | 晩ごはんの記録（新しい順）と今日の日付 `{ meals, today }` |
+| POST | `/api/meals` | その日の晩ごはんを決める `{ meal: { name, dish_id, eaten_on } }`。1日1件で、決まっていれば置き換える。`eaten_on` 省略時は今日 |
+| DELETE | `/api/meals/:id` | 記録を削除 |
 
 バリデーションエラーは `422 { errors: [...] }`、それ以外のエラーは `{ error: "..." }` で返す。
 
-## AIアシスタント
+## AIの提案
 
-`/assistant` で、自然文の指示からタスクの検索・作成・更新を行う（Claude API を使用）。
-使うにはプロジェクト直下に `.env` を作り、APIキーを設定してから起動し直す。
+`app/agents/dinner_suggester.rb`。質問への答えに加えて、最近14日の晩ごはんとお気に入り（20分以内のもの）をClaudeに渡し、
+献立が続かないように候補を3つ作らせる（構造化出力）。家族構成（大人2・子供1）、調理時間（20分以内）、
+かんたんさ（4手順以内・市販品OK・子供も食べやすい味）は固定の前提としてプロンプトに書いている。使うにはプロジェクト直下に `.env` を作り、APIキーを設定してから起動し直す。
 
 ```sh
 echo "ANTHROPIC_API_KEY=sk-ant-..." > .env

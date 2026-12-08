@@ -1,4 +1,4 @@
-# Claude API を使う機能（TaskAgent / TaskSearch）で共通の設定とエラー変換
+# Claude API を使う機能（DinnerSuggester）で共通の設定とエラー変換
 module ClaudeApi
   MODEL = :"claude-opus-5-5"
   # 安全分類器に拒否された場合はサーバー側で代替モデルに再実行させる

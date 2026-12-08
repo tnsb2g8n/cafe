@@ -1,0 +1,12 @@
+yesterday:
+  name: カレーライス
+  eaten_on: <%= Date.current - 1 %>
+
+two_days_ago:
+  name: 麻婆豆腐
+  eaten_on: <%= Date.current - 2 %>
+  dish: mapo_tofu
+
+long_ago:
+  name: すき焼き
+  eaten_on: <%= Date.current - 30 %>
