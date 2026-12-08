@@ -1,4 +1,7 @@
-# 初回セットアップ時のサンプルデータ
+# 初回セットアップ時のサンプルデータ（開発・テスト用）。
+# 本番は家族の実際の記録だけにしたいので入れない（本番の起動時の db:prepare でも実行されるため）
+return if Rails.env.production?
+
 if Dish.none?
   Dish.create!([
     { name: "豚の生姜焼き", genre: :japanese, cooking_minutes: 20,

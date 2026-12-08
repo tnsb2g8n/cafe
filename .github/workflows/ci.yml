@@ -1,0 +1,87 @@
+# PRとmainへのpushで、Rails（API）とNext.js（画面）のチェックを並べて実行する。
+# Render はこのチェックが通ったときだけデプロイする（render.yaml の autoDeployTrigger: checksPass）
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 同じブランチで新しいpushがあったら、古い実行は止める
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-lint:
+    name: "Backend: Lint・セキュリティ"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true # .ruby-version のRubyを入れ、gemをキャッシュする
+      - name: RuboCop
+        run: bin/rubocop -f github
+      - name: Gemの脆弱性チェック（bundler-audit）
+        run: bin/bundler-audit check --update
+      - name: コードのセキュリティチェック（Brakeman）
+        run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+
+  backend-test:
+    name: "Backend: テスト"
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAILS_ENV: test
+      DATABASE_HOST: localhost
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: テスト用DBの準備
+        run: bin/rails db:test:prepare
+      - name: テスト
+        run: bin/rails test
+      - name: 初期データ（seeds）が入るか
+        run: bin/rails db:seed:replant
+
+  frontend:
+    name: "Frontend: Lint・型チェック・ビルド"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: 型チェック
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+      - name: ビルド
+        run: npm run build

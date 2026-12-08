@@ -1,0 +1,39 @@
+# Render の Blueprint。Rails（API）と PostgreSQL を作る。
+# 画面（Next.js）は Vercel にデプロイする（README の「デプロイ」を参照）
+databases:
+  - name: dinner-picker-db
+    databaseName: dinner_picker_production
+    user: dinner_picker
+    region: singapore # 日本から近いリージョン
+    plan: free # 無料プランのDBは作成から30日で期限切れになる。続けて使うなら有料プランに変える
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: dinner-picker-api
+    runtime: ruby
+    region: singapore
+    plan: free # 無料プランは15分アクセスがないとスリープし、次のアクセスで起動に1分ほどかかる
+    buildCommand: bundle install
+    # 起動のたびにマイグレーションを実行してから、サーバーを起動する
+    startCommand: bin/rails db:prepare && bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    # mainにpushされ、GitHub ActionsのCIが通ったときだけデプロイする
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: BUNDLE_WITHOUT
+        value: development:test
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dinner-picker-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      # Next.js（Vercel）からの呼び出しだけを受け付けるための合言葉。Vercel にも同じ値を設定する
+      - key: API_TOKEN
+        generateValue: true
+      # Claude API のキー。Render の画面で入力する（ここには書かない）
+      - key: ANTHROPIC_API_KEY
+        sync: false
