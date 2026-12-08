@@ -1,36 +1,41 @@
 ja:
   activerecord:
     models:
-      task: タスク
+      dish: お気に入り
+      meal: 晩ごはん
     attributes:
-      task:
-        title: タイトル
-        description: 詳細
-        status: ステータス
-        priority: 優先度
-        due_on: 期限
+      dish:
+        name: 料理名
+        description: メモ
+        genre: ジャンル
+        cooking_minutes: 調理時間
+        ingredients: 材料
+        steps: 作り方
+      meal:
+        name: 料理名
+        eaten_on: 日付
+        dish: お気に入り
     errors:
       messages:
         record_invalid: "バリデーションに失敗しました: %{errors}"
   activemodel:
     attributes:
-      bulk_task_form:
-        titles: タイトル
-        priority: 優先度
-        due_on: 期限
-  enums:
-    task:
-      status:
-        todo: 未着手
-        doing: 進行中
-        done: 完了
-      priority:
-        low: 低
-        medium: 中
-        high: 高
+      dinner_conditions:
+        mood: 気分
+        main: メインの食材
+        genre: ジャンル
+        style: スタイル
+        request: 食べたいもの
+        avoid: 避けたいもの
+        exclude: 除外するメニュー
   errors:
     format: "%{attribute}%{message}"
     messages:
       blank: を入力してください
       inclusion: は一覧にありません
       too_long: は%{count}文字以内で入力してください
+      taken: はすでに登録されています
+      not_a_number: は数値で入力してください
+      not_an_integer: は整数で入力してください
+      greater_than: は%{count}より大きい値にしてください
+      less_than_or_equal_to: は%{count}以下にしてください

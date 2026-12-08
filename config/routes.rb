@@ -1,9 +1,9 @@
 Rails.application.routes.draw do
-  resources :tasks, except: :show
-  resources :bulk_tasks, only: %i[new create]
-  resource :assistant, only: %i[show create]
+  namespace :api do
+    resources :suggestions, only: :create
+    resources :dishes, only: %i[index show create update destroy]
+    resources :meals, only: %i[index create destroy]
+  end
 
   get "up" => "rails/health#show", as: :rails_health_check
-
-  root "tasks#index"
 end

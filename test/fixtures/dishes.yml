@@ -1,0 +1,16 @@
+ginger_pork:
+  name: 豚の生姜焼き
+  genre: japanese
+  cooking_minutes: 20
+  ingredients: "豚ロース薄切り 300g\n玉ねぎ 1/2個"
+  steps: "タレを作る\n焼いて絡める"
+
+mapo_tofu:
+  name: 麻婆豆腐
+  genre: chinese
+  cooking_minutes: 20
+
+beef_stew:
+  name: ビーフシチュー
+  genre: western
+  cooking_minutes: 90

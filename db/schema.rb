@@ -10,19 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_07_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "tasks", force: :cascade do |t|
-    t.string "title", null: false
+  create_table "dishes", force: :cascade do |t|
+    t.string "name", null: false
     t.text "description"
-    t.integer "status", default: 0, null: false
-    t.integer "priority", default: 1, null: false
-    t.date "due_on"
+    t.string "genre", default: "other", null: false
+    t.integer "cooking_minutes"
+    t.text "ingredients"
+    t.text "steps"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["due_on"], name: "index_tasks_on_due_on"
-    t.index ["status"], name: "index_tasks_on_status"
+    t.index ["name"], name: "index_dishes_on_name", unique: true
   end
+
+  create_table "meals", force: :cascade do |t|
+    t.string "name", null: false
+    t.date "eaten_on", null: false
+    t.bigint "dish_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dish_id"], name: "index_meals_on_dish_id"
+    t.index ["eaten_on"], name: "index_meals_on_eaten_on", unique: true
+  end
+
+  add_foreign_key "meals", "dishes", on_delete: :nullify
 end
