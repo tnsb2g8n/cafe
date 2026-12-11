@@ -69,43 +69,6 @@ GitHub Actions（`.github/workflows/ci.yml`）で、PRとmainへのpushのたび
 | Backend: テスト | PostgreSQLを立てて `bin/rails test` と seeds の投入 |
 | Frontend: Lint・型チェック・ビルド | ESLint、`tsc --noEmit`、`next build` |
 
-## デプロイ（CD）
-
-| 対象 | デプロイ先 | タイミング |
-|---|---|---|
-| 画面（Next.js） | Vercel | mainにpushされたら本番へ。PRごとにプレビューURLも作られる |
-| API（Rails）・DB | Render（`render.yaml`） | mainにpushされ、CIが通ったら本番へ |
-
-本番では公開URLになるため、次の2つで守っている（どちらも環境変数が未設定なら無効で、開発環境には影響しない）。
-
-- **ベーシック認証**（`frontend/proxy.ts`）: `BASIC_AUTH_USER` / `BASIC_AUTH_PASSWORD` を設定すると、画面を開くのにIDとパスワードが必要になる
-- **APIトークン**（`ApplicationController`）: Rails に `API_TOKEN` を設定すると、同じ値を `Authorization: Bearer` で送る呼び出し元（Vercel上のNext.js）しか受け付けない
-
-### 初回のセットアップ
-
-1. **Render**（API・DB）
-   1. Render の Dashboard で「New → Blueprint」を選び、このリポジトリを選ぶ
-   2. `ANTHROPIC_API_KEY` を聞かれるので入力して作成する
-   3. 作成された `dinner-picker-api` の URL（例: `https://dinner-picker-api.onrender.com`）と、Environment にある `API_TOKEN` の値を控える
-2. **Vercel**（画面）
-   1. Vercel で「Add New → Project」を選び、このリポジトリを Import する
-   2. Root Directory を `frontend` にする
-   3. Environment Variables に次を設定して Deploy する
-
-      | 名前 | 値 |
-      |---|---|
-      | `API_URL` | Render の URL |
-      | `API_TOKEN` | Render の `API_TOKEN` と同じ値 |
-      | `BASIC_AUTH_USER` | 画面に入るときのID（家族で共有） |
-      | `BASIC_AUTH_PASSWORD` | 画面に入るときのパスワード（長めのものにする） |
-
-### 注意
-
-- Render の無料プランは、15分アクセスがないとスリープする。次に開くときは表示まで1分ほどかかる
-- Render の無料プランのDBは、作成から30日で期限が切れる。続けて使うなら有料プランに変える
-- 本番のDBは空から始まる（サンプルデータは本番では入れない）
-- Vercel のプレビューにも上の環境変数を設定すると、プレビューも本番のAPI・DBを使う
-
 ## よく使うコマンド
 
 ```sh

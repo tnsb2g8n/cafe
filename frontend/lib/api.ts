@@ -3,8 +3,6 @@
 import type { Dish, Meal } from "./dinner";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3000";
-// 本番ではRails側と同じ値を設定する。Railsは API_TOKEN を知っている呼び出し元だけを受け付ける
-const API_TOKEN = process.env.API_TOKEN;
 
 export class ApiError extends Error {
   constructor(
@@ -22,11 +20,7 @@ export async function apiRequest(
 ) {
   return fetch(`${API_URL}/api${path}`, {
     method,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      ...(API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}` } : {}),
-    },
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });

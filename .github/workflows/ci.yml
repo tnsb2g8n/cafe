@@ -1,5 +1,4 @@
 # PRとmainへのpushで、Rails（API）とNext.js（画面）のチェックを並べて実行する。
-# Render はこのチェックが通ったときだけデプロイする（render.yaml の autoDeployTrigger: checksPass）
 name: CI
 
 on:
