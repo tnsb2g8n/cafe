@@ -59,6 +59,16 @@ echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
 docker compose up -d
 ```
 
+## CI
+
+GitHub Actions（`.github/workflows/ci.yml`）で、PRとmainへのpushのたびに次を並べて実行する。
+
+| ジョブ | 内容 |
+|---|---|
+| Backend: Lint・セキュリティ | RuboCop、bundler-audit（gemの脆弱性）、Brakeman（コードのセキュリティ） |
+| Backend: テスト | PostgreSQLを立てて `bin/rails test` と seeds の投入 |
+| Frontend: Lint・型チェック・ビルド | ESLint、`tsc --noEmit`、`next build` |
+
 ## よく使うコマンド
 
 ```sh
